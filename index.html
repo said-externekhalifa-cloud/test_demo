@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validation d'Email</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        h1 {
+            color: #1c1e21;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #606770;
+            font-weight: 600;
+        }
+        input[type="email"] {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #dddfe2;
+            border-radius: 6px;
+            font-size: 1rem;
+            box-sizing: border-box; /* Important for padding and width */
+        }
+        input[type="email"]:focus {
+            border-color: #1877f2;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(24, 119, 242, 0.2);
+        }
+        button {
+            width: 100%;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 6px;
+            background-color: #1877f2;
+            color: #ffffff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #166fe5;
+        }
+        .result {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 6px;
+            font-weight: 500;
+            display: none; /* Hidden by default */
+        }
+        .result.success {
+            background-color: #eaf6ec;
+            color: #34a853;
+            border: 1px solid #b7e1c1;
+        }
+        .result.error {
+            background-color: #fce8e6;
+            color: #ea4335;
+            border: 1px solid #f7c5c0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Vérifier un Email</h1>
+        <form id="emailForm">
+            <div class="form-group">
+                <label for="email">Adresse Email</label>
+                <input type="email" id="email" name="email" placeholder="exemple@domaine.com" required>
+            </div>
+            <button type="submit">Valider</button>
+        </form>
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        document.getElementById('emailForm').addEventListener('submit', async function(event) {
+            // Prevent the default form submission which reloads the page
+            event.preventDefault();
+
+            const emailInput = document.getElementById('email');
+            const resultDiv = document.getElementById('result');
+            const email = emailInput.value;
+
+            // Clear previous result and hide the result div
+            resultDiv.textContent = '';
+            resultDiv.style.display = 'none';
+            resultDiv.className = 'result'; // Reset classes
+
+            try {
+                const response = await fetch('/validate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email: email })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Erreur HTTP: ${response.status}`);
+                }
+
+                const responseData = await response.json();
+                
+                if (responseData.data) {
+                    const validation = responseData.data;
+                    resultDiv.textContent = validation.message;
+
+                    // Apply style based on validation result
+                    if (validation.isValid) {
+                        resultDiv.classList.add('success');
+                    } else {
+                        resultDiv.classList.add('error');
+                    }
+                    
+                    // Display the result div
+                    resultDiv.style.display = 'block';
+                }
+
+            } catch (error) {
+                // Handle network errors or issues with the fetch call
+                resultDiv.textContent = `Une erreur est survenue : ${error.message}`;
+                resultDiv.classList.add('error');
+                resultDiv.style.display = 'block';
+            }
+        });
+    </script>
+
+</body>
+</html>
